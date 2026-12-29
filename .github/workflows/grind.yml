@@ -2,15 +2,6 @@ name: WebGrind New Year
 
 on:
   workflow_dispatch:
-    inputs:
-      max_requests:
-        description: "Number of commands to send (1-500)"
-        required: true
-        default: "100"
-      interval_seconds:
-        description: "Seconds between requests (minimum 4)"
-        required: true
-        default: "4.2"
 
 permissions:
   contents: read
@@ -18,7 +9,7 @@ permissions:
 jobs:
   grind:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 360
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -28,11 +19,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Send New Year commands
+      - name: Run WebGrind grinder
         env:
-          WEBGRIND_ENDPOINT: ${{ secrets.WEBGRIND_ENDPOINT }}
           WEBGRIND_TOKEN: ${{ secrets.WEBGRIND_TOKEN }}
-          WEBGRIND_TAB: my8qgbq39seby60out
-          MAX_REQUESTS: ${{ inputs.max_requests }}
-          INTERVAL_SECONDS: ${{ inputs.interval_seconds }}
         run: python main.py
