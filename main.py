@@ -16,7 +16,7 @@ TOKEN = os.environ["WEBGRIND_TOKEN"]
 # Stop just before the GitHub-hosted job's 6-hour ceiling, so the script
 # has a chance to exit cleanly before the workflow timeout.
 RUN_SECONDS = 5 * 60 * 60 + 59 * 60
-INTERVAL_SECONDS = 4.2
+INTERVAL_SECONDS = 0.1
 
 if not TOKEN:
     raise SystemExit("WEBGRIND_TOKEN is empty.")
