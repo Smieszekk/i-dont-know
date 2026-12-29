@@ -50,8 +50,23 @@ while time.monotonic() < deadline:
             count += 1
             print(f"Request {count}: HTTP {response.status}")
     except urllib.error.HTTPError as error:
+        details = error.read(1000).decode("utf-8", errors="replace")
+        if error.code == 429:
+            retry_after = error.headers.get("Retry-After") if error.headers else None
+            wait_for = float(INTERVAL_SECONDS)
+            if retry_after:
+                try:
+                    wait_for = max(float(retry_after), 0.1)
+                except ValueError:
+                    pass
+            print(f"Rate limited (HTTP 429): {details.strip()} — waiting {wait_for:.1f}s.")
+            remaining = deadline - time.monotonic()
+            if remaining > 0:
+                time.sleep(min(wait_for, remaining))
+            continue
+
         print(f"Server returned HTTP {error.code}; stopping.")
-        print(error.read(1000).decode("utf-8", errors="replace"))
+        print(details)
         raise SystemExit(1)
     except urllib.error.URLError as error:
         raise SystemExit(f"Could not reach WebGrind: {error}")
